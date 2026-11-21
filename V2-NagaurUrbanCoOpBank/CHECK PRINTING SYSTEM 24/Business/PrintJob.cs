@@ -518,9 +518,24 @@ namespace CPS.Business
 
             return sb.ToString();
         }
+
         private static string GetMICR(PrintRequest print, int currentChequeNo)
         {
-            return string.Format("C{0}C {1}A {2}C {3}", (print.Request.ChequeFrom + (currentChequeNo - 1)).ToString("000000"), print.Branch.MICR, Convert.ToInt32(print.Request.AccountNo.Substring(Math.Max(0, print.Request.AccountNo.Length - 6))).ToString("000000"), print.Request.TransactionCode);
+            string accountNo = print.Request.AccountNoFull;
+
+            string lastSixDigits = string.IsNullOrWhiteSpace(accountNo)
+                ? "      "
+                : accountNo.Trim().Length >= 6
+                    ? accountNo.Trim().Substring(accountNo.Trim().Length - 6)
+                    : accountNo.Trim().PadLeft(6, ' ');
+
+            return string.Format(
+                "C{0}C {1}A {2}C {3}",
+                (print.Request.ChequeFrom + (currentChequeNo - 1)).ToString("000000"),
+                print.Branch.MICR,
+                lastSixDigits,
+                print.Request.TransactionCode
+            );
         }
 
         private static string GetAuditText(RequestDTO request)
@@ -912,13 +927,9 @@ namespace CPS.Business
             if (BatchInPrinting.ChequeLayout.orderOrBarerVisble)
                 e.Graphics.DrawString(string.Format("Or {0}", section.PrintRequest.Request.BearerOrder), font9, brush, x + GetDPI(BatchInPrinting.ChequeLayout.orderOrBarerX), y + GetDPI(BatchInPrinting.ChequeLayout.orderOrBarerY));
 
-            if (BatchInPrinting.ChequeLayout.accountNoVisble)
-            {
-                if (section.PrintRequest.Request.BearerOrder.ToLower() == "bearer")
-                    e.Graphics.DrawString(string.Format("{0}: {1}", section.PrintRequest.AccountType.Name, section.PrintRequest.Request.AccountNoFull), font9Bold, brush, x + GetDPI(BatchInPrinting.ChequeLayout.accountNoX), y + GetDPI(BatchInPrinting.ChequeLayout.accountNoY));
-                else
-                    e.Graphics.DrawString("On Account of", font9Bold, brush, x + GetDPI(BatchInPrinting.ChequeLayout.accountNoX), y + GetDPI(BatchInPrinting.ChequeLayout.accountNoY));
-            }
+            if (BatchInPrinting.RequestLayout.accountNo1Visble)
+                e.Graphics.DrawString(string.Format("{0}: {1}", section.PrintRequest.AccountType.Name, section.PrintRequest.Request.AccountNoFull), font8Bold, brush, x + GetDPI(BatchInPrinting.RequestLayout.accountNo1X), y + GetDPI(BatchInPrinting.RequestLayout.accountNo1Y +4f));
+
 
             if (section.PrintRequest.Request.BearerOrder.ToLower() == "order")
                 e.Graphics.DrawString("Not Over  ________________", font8, brush, x + GetDPI(BatchInPrinting.ChequeLayout.accountNoX) + GetDPI(7.0f), y + GetDPI(BatchInPrinting.ChequeLayout.accountNoY) + GetDPI(2.7f));

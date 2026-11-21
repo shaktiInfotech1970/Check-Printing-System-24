@@ -70,6 +70,7 @@ namespace CPS.Views.Reports
             }
         }
 
+
         private void btnPrint_Click(object sender, RoutedEventArgs e)
         {
             var data = dgDaywiseChequePrint.ItemsSource
@@ -85,6 +86,7 @@ namespace CPS.Views.Reports
                     $"Daywise Cheque Print - Branch: {branchName}\nTransaction Date: {(dtTransactionDate.SelectedDate ?? DateTime.Now.Date):dd MMM yyyy}",
                     new Font(Font.FontFamily.HELVETICA, 15)
                 );
+
                 title.Alignment = Element.ALIGN_CENTER;
 
                 dgDaywiseChequePrint.ItemsSource = branchGroup.ToList();
@@ -94,14 +96,14 @@ namespace CPS.Views.Reports
                     new float[] { 40, 90, 180, 50, 30, 55, 50, 30, 110, 50, 95 }
                 );
 
-                // UNIQUE FILE PER BRANCH
+                // Generate a separate PDF for each branch
                 report.Generate(
                     $"DaywiseChequePrint_{branchName.Replace(" ", "_")}",
-                    title,
-                    false
+                    title
                 );
             }
         }
+
 
 
         private void btnExport_Click(object sender, RoutedEventArgs e)

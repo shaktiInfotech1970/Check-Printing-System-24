@@ -60,12 +60,10 @@ namespace CPS.Business
         public string MICRCode { get { return string.Format("{0}{1}{2}", CityCode.ToString("000"), BankCode.ToString("000"), BranchCode.ToString("000")); } }
 
         [Display(Name = "A/C No", Order = 6)]
-        [Required]
         [Parse(6)]
         public string AccountNo { get; set; }
 
         [Display(Name = "A/C BH", Order = 7)]
-        [Required]
         [Parse(7)]
         public string AccountNoFull { get; set; }
 
