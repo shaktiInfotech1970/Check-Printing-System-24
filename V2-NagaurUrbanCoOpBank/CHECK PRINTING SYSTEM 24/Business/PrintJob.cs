@@ -848,7 +848,10 @@ namespace CPS.Business
             stringFormat.LineAlignment = StringAlignment.Far;
 
             // Draw the text and the surrounding rectangle.
-            e.Graphics.DrawString(GetStamp1(section.PrintRequest.Request), font8Bold, brush, stampRect, stringFormat);
+            string stampText = string.IsNullOrWhiteSpace(section.PrintRequest.Request.AccountNoFull)
+                ? string.Empty
+                : GetStamp1(section.PrintRequest.Request);
+            e.Graphics.DrawString(stampText, font8Bold, brush, stampRect, stringFormat);
 
             /* END Right Section*/
 
@@ -945,7 +948,10 @@ namespace CPS.Business
                 stringFormat.LineAlignment = StringAlignment.Far;
 
                 // Draw the text and the surrounding rectangle.
-                e.Graphics.DrawString(GetStamp(section.PrintRequest.Request), font8Bold, brush, stampRect, stringFormat);
+                string stampText = string.IsNullOrWhiteSpace(section.PrintRequest.Request.AccountNoFull)
+                    ? string.Empty
+                    : GetStamp(section.PrintRequest.Request);
+                e.Graphics.DrawString(stampText, font8Bold, brush, stampRect, stringFormat);
             }
 
             if (BatchInPrinting.ChequeLayout.micrVisble)
