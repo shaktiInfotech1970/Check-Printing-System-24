@@ -73,7 +73,13 @@ namespace CPS.Views.Process
                     dgImport.Columns.Add(dataGridTextColumn);
                 }
 
-                dgImport.ItemsSource = import.Data;
+                // Remove duplicate cheque book records using SerialNo
+                var uniqueRecords = import.Data
+                    .GroupBy(x => x.SerialNo)
+                    .Select(g => g.First())
+                    .ToList();
+
+                dgImport.ItemsSource = uniqueRecords;
             }
             catch (Exception)
             {
